@@ -1,0 +1,134 @@
+import { Pool } from "undici";
+
+const pools = new Map();
+
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+
+const POOL_OPTIONS = {
+    connections: 16,
+    pipelining: 1,
+    keepAliveTimeout: 10_000,
+    keepAliveMaxTimeout: 30_000,
+    connectTimeout: 10_000
+};
+
+function getPool(url) {
+    let pool = pools.get(url.origin);
+
+    if (!pool) {
+        pool = new Pool(url.origin, POOL_OPTIONS);
+        pools.set(url.origin, pool);
+    }
+
+    return pool;
+}
+
+async function request(input, method, options = {}) {
+    let url;
+
+    try {
+        url = input instanceof URL ? input : new URL(input);
+    } catch {
+        throw new Error("Invalid URL");
+    }
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+        throw new Error("Unsupported protocol");
+    }
+
+    const headers = { ...options.headers };
+    let body = options.body;
+
+    if (options.json !== undefined) {
+        body = JSON.stringify(options.json);
+
+        if (!Object.keys(headers).some(key => key.toLowerCase() === "content-type")) {
+            headers["content-type"] = "application/json";
+        }
+    }
+
+    if (body != null && !Buffer.isBuffer(body) && typeof body !== "string") {
+        body = String(body);
+    }
+
+    const timeout = options.timeout ?? 30_000;
+
+    for (let redirects = 0; ; redirects++) {
+        const response = await getPool(url).request({
+            path: url.pathname + url.search,
+            method,
+            headers,
+            body,
+            headersTimeout: timeout,
+            bodyTimeout: timeout
+        });
+
+        const statusCode = response.statusCode;
+        const location = response.headers.location;
+
+        if (location && REDIRECTS.has(statusCode) && redirects < 5) {
+            await response.body.dump();
+
+            if (
+                statusCode === 303 ||
+                ((statusCode === 301 || statusCode === 302) && method === "POST")
+            ) {
+                method = "GET";
+                body = undefined;
+
+                for (const key of Object.keys(headers)) {
+                    if (key.toLowerCase() === "content-length" || key.toLowerCase() === "content-type") {
+                        delete headers[key];
+                    }
+                }
+            }
+
+            url = new URL(location, url);
+            continue;
+        }
+
+        const type = options.responseType || "auto";
+        const contentType = response.headers["content-type"] || "";
+
+        let data;
+
+        if (type === "buffer") {
+            data = Buffer.from(await response.body.arrayBuffer());
+        } else if (type === "json" || (type === "auto" && contentType.includes("application/json"))) {
+            const text = await response.body.text();
+
+            try {
+                data = JSON.parse(text);
+            } catch {
+                throw new Error("Invalid JSON response");
+            }
+        } else if (type === "text" || type === "auto") {
+            data = await response.body.text();
+        } else {
+            data = Buffer.from(await response.body.arrayBuffer());
+        }
+
+        return {
+            statusCode,
+            headers: response.headers,
+            body: data,
+            url: url.href,
+            ok: statusCode >= 200 && statusCode < 300
+        };
+    }
+}
+
+export class HTTP {
+    static get(url, options = {}) {
+        return request(url, "GET", options);
+    }
+
+    static post(url, options = {}) {
+        return request(url, "POST", options);
+    }
+
+    static async close() {
+        await Promise.all([...pools.values()].map(pool => pool.close()));
+        pools.clear();
+    }
+}
