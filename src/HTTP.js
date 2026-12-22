@@ -21,6 +21,7 @@ const AUTH_COOKIE_NAMES = new Set([
     "SID",
     "HSID",
     "SSID",
+    "VISITOR_INFO1_LIVE",
     "__Secure-1PSID",
     "__Secure-3PSID",
     "__Secure-1PAPISID",
@@ -54,13 +55,12 @@ const DEFAULT_HEADERS = {
     authorization: [["SAPISIDHASH", "SAPISID"], ["SAPISID1PHASH", "__Secure-1PAPISID"], ["SAPISID3PHASH", "__Secure-3PAPISID"]]
         .map(([prefix, name]) => {
             const hash = createHashHeader(name);
-            return hash ? `${prefix} ${hash}` : null;
+            return hash ? `${prefix} ${hash}_C` : null;
         })
         .filter(Boolean)
         .join(" ")
 };
 
-console.log(DEFAULT_HEADERS)
 function getPool(url) {
     let pool = pools.get(url.origin);
 
@@ -89,6 +89,13 @@ async function request(input, method, options = {}) {
         ...DEFAULT_HEADERS,
         ...options.headers
     };
+
+    if (options.cookies) {
+        headers.cookie = [
+            headers.cookie,
+             ...Object.entries(options.cookies).map(([name, value]) => `${name}=${value}`)
+        ].filter(Boolean).join("; ");
+    }
 
     let body = options.body;
 

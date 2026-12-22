@@ -324,8 +324,16 @@ export class Session {
     }
 
     static async create_session() {
+        const timezone = Intl
+            .DateTimeFormat()
+            .resolvedOptions()
+            .timeZone;
+
         const js_data = await HTTP.get("https://www.youtube.com/sw.js_data", {
             responseType: "text",
+            cookie: {
+                PREF: timezone.replace("/", ".")
+            },
             headers: {
                 accept: "*/*",
                 referer: "https://www.youtube.com/sw.js",
