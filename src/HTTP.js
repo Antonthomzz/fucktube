@@ -45,13 +45,17 @@ function createHashHeader(name) {
 }
 
 const DEFAULT_HEADERS = {
+    "x-goog-authuser": "0",
+    "x-origin": "https://www.youtube.com",
+    "x-youtube-bootstrap-logged-in": "true",
+    "Referer": "https://www.youtube.com/",
     cookie: authCookies
         .map(({ name, value }) => `${name}=${value}`)
         .join("; "),
     authorization: [["SAPISIDHASH", "SAPISID"], ["SAPISID1PHASH", "__Secure-1PAPISID"], ["SAPISID3PHASH", "__Secure-3PAPISID"]]
         .map(([prefix, name]) => {
             const hash = createHashHeader(name);
-            return hash ? `${prefix} ${hash}_c` : null;
+            return hash ? `${prefix} ${hash}` : null;
         })
         .filter(Boolean)
         .join(" ")
