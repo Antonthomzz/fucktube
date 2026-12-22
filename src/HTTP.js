@@ -44,11 +44,11 @@ function createHashHeader(name) {
 
     return `${timestamp}_${hash}`;
 }
-const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
 const DEFAULT_HEADERS = {
     "x-origin": "https://www.youtube.com",
     "x-youtube-bootstrap-logged-in": "false",
-    cookie: `VISITOR_INFO1_LIVE=fMtaLe612bo; VISITOR_PRIVACY_METADATA=CgJJRBIEGgAgRQ%3D%3D; PREF=${timezone.replace("/", ".")}; GPS=1; YSC=OYivdOxR2MA; __Secure-ROLLOUT_TOKEN=COiomOjiyqTupgEQ-c272bCqmAMYlOzc56bnmAM%3D; __Secure-YNID=CtsBCAUSjQEBrdpOCTJVlVKy-PQzlegTHjLWGASL3U8a-jVqYeYS3yuLkZ-Qy-gYuxs4Pt19afT5w8niUWKIiVT2m-nKtNIwQZflB9oT0xuUyiDNgSgtWLsXUSj859OmY97gs8uuqKaP2G2C6_YvHLQT4HIh6zzUdxZ8wz6FVCjYEobQVXe6Rx_U7z7tZxhD0opwuI4oBTJFAc8fMOrLYxdEE7bLOns9tP9sJQEAq8Q4Df2j-t9oxJ1ljo4SNrhIIkxjjUWLX5gp4QkrRdNB5SGbw7EHJOQgo0wArtQK`
+    cookie: "VISITOR_INFO1_LIVE=fMtaLe612bo; VISITOR_PRIVACY_METADATA=CgJJRBIEGgAgRQ%3D%3D; PREF=UTC; GPS=1; YSC=OYivdOxR2MA; __Secure-ROLLOUT_TOKEN=COiomOjiyqTupgEQ-c272bCqmAMYlOzc56bnmAM%3D; __Secure-YNID=CtsBCAUSjQEBrdpOCTJVlVKy-PQzlegTHjLWGASL3U8a-jVqYeYS3yuLkZ-Qy-gYuxs4Pt19afT5w8niUWKIiVT2m-nKtNIwQZflB9oT0xuUyiDNgSgtWLsXUSj859OmY97gs8uuqKaP2G2C6_YvHLQT4HIh6zzUdxZ8wz6FVCjYEobQVXe6Rx_U7z7tZxhD0opwuI4oBTJFAc8fMOrLYxdEE7bLOns9tP9sJQEAq8Q4Df2j-t9oxJ1ljo4SNrhIIkxjjUWLX5gp4QkrRdNB5SGbw7EHJOQgo0wArtQK"
 };
 
 function getPool(url) {

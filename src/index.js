@@ -327,12 +327,26 @@ export class Session {
         const js_data = await HTTP.get("https://www.youtube.com/sw.js_data", {
             responseType: "text",
             headers: {
-                accept: "*/*",
-                referer: "https://www.youtube.com/sw.js",
-                "accept-language": "id",
-                "user-agent": CLIENT.USER_AGENT
+                "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+        accept: "*/*",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-dest": "empty",
+        referer: "https://www.youtube.com/sw.js",
+        "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+        priority: "u=1, i",
+        cookie: [
+            "VISITOR_INFO1_LIVE=fMtaLe612bo",
+            "VISITOR_PRIVACY_METADATA=CgJJRBIEGgAgRQ%3D%3D",
+            "PREF=UTC",
+            "GPS=1",
+            "YSC=OYivdOxR2MA",
+            "__Secure-ROLLOUT_TOKEN=COiomOjiyqTupgEQ-c272bCqmAMYlOzc56bnmAM%3D",
+            "__Secure-YNID=CtsBCAUSjQEBrdpOCTJVlVKy-PQzlegTHjLWGASL3U8a-jVqYeYS3yuLkZ-Qy-gYuxs4Pt19afT5w8niUWKIiVT2m-nKtNIwQZflB9oT0xuUyiDNgSgtWLsXUSj859OmY97gs8uuqKaP2G2C6_YvHLQT4HIh6zzUdxZ8wz6FVCjYEobQVXe6Rx_U7z7tZxhD0opwuI4oBTJFAc8fMOrLYxdEE7bLOns9tP9sJQEAq8Q4Df2j-t9oxJ1ljo4SNrhIIkxjjUWLX5gp4QkrRdNB5SGbw7EHJOQgo0wArtQK"
+        ].join("; ")
             }
         });
+
         console.log(js_data.body);
 
         if (js_data.statusCode !== 200)
