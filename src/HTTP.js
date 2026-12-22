@@ -1,4 +1,7 @@
 import { Pool } from "undici";
+import { createHash } from "node:crypto";
+
+import COOKIES from "../Cookies.json" with { type: "json" };
 
 const pools = new Map();
 
@@ -12,6 +15,49 @@ const POOL_OPTIONS = {
     connectTimeout: 10_000
 };
 
+const AUTH_COOKIE_NAMES = new Set([
+    "SAPISID",
+    "APISID",
+    "SID",
+    "HSID",
+    "SSID",
+    "__Secure-1PSID",
+    "__Secure-3PSID",
+    "__Secure-1PAPISID",
+    "__Secure-3PAPISID"
+]);
+
+const authCookies = COOKIES.filter(cookie => AUTH_COOKIE_NAMES.has(cookie.name));
+const origin = "https://www.youtube.com";
+const timestamp = Math.floor(Date.now() / 1000);
+
+function createHashHeader(name) {
+    const value = COOKIES.find(c => c.name === name)?.value;
+
+    if (!value)
+        return null;
+
+    const hash = createHash("sha1")
+        .update(`${timestamp} ${value} ${origin}`)
+        .digest("hex");
+
+    return `${timestamp}_${hash}`;
+}
+
+const DEFAULT_HEADERS = {
+    cookie: authCookies
+        .map(({ name, value }) => `${name}=${value}`)
+        .join("; "),
+    authorization: [["SAPISIDHASH", "SAPISID"], ["SAPISID1PHASH", "__Secure-1PAPISID"], ["SAPISID3PHASH", "__Secure-3PAPISID"]]
+        .map(([prefix, name]) => {
+            const hash = createHashHeader(name);
+            return hash ? `${prefix} ${hash}_c` : null;
+        })
+        .filter(Boolean)
+        .join(" ")
+};
+
+console.log(DEFAULT_HEADERS)
 function getPool(url) {
     let pool = pools.get(url.origin);
 
@@ -36,7 +82,11 @@ async function request(input, method, options = {}) {
         throw new Error("Unsupported protocol");
     }
 
-    const headers = { ...options.headers };
+    const headers = {
+        ...DEFAULT_HEADERS,
+        ...options.headers
+    };
+
     let body = options.body;
 
     if (options.json !== undefined) {
@@ -77,7 +127,10 @@ async function request(input, method, options = {}) {
                 body = undefined;
 
                 for (const key of Object.keys(headers)) {
-                    if (key.toLowerCase() === "content-length" || key.toLowerCase() === "content-type") {
+                    if (
+                        key.toLowerCase() === "content-length" ||
+                        key.toLowerCase() === "content-type"
+                    ) {
                         delete headers[key];
                     }
                 }
