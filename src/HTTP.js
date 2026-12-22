@@ -48,7 +48,6 @@ const DEFAULT_HEADERS = {
     "x-goog-authuser": "0",
     "x-origin": "https://www.youtube.com",
     "x-youtube-bootstrap-logged-in": "true",
-    "Referer": "https://www.youtube.com/",
     cookie: authCookies
         .map(({ name, value }) => `${name}=${value}`)
         .join("; "),
