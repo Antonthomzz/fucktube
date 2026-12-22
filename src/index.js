@@ -333,6 +333,7 @@ export class Session {
                 "user-agent": CLIENT.USER_AGENT
             }
         });
+        console.log(js_data.body);
 
         if (js_data.statusCode !== 200)
             throw new Error(`Failed to initialize YouTube session: ${js_data.statusCode}`);
@@ -399,6 +400,7 @@ export class Session {
         });
 
         const global = config.responseContext?.globalConfigGroup;
+        console.log(global)
 
         session.context.client.configInfo = {
             ...session.context.client.configInfo,
@@ -433,6 +435,7 @@ export class Session {
         const poToken = await this.poToken.generate(videoId);
         if (this.poToken)
             json.serviceIntegrityDimensions = { poToken };
+        console.log(json)
 
         return HTTP.post("https://www.youtube.com/youtubei/v1/player", {
             searchParams: { prettyPrint: "false" },
